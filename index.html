@@ -38,6 +38,10 @@ dd{margin:0}
 .rmsh{font-size:13px;color:#5a6b86;margin-bottom:4px}
 .rms ul{margin:0;padding-inline-start:18px;font-size:14px}
 .rms li{margin:2px 0}
+.mapwrap2{margin:6px 0 4px}
+.btn.big{width:100%;padding:12px;font-size:15px}
+#map{height:320px;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+#map img{max-width:none}
 footer{text-align:center;font-size:12px;color:#6b7a91;padding:8px 12px 26px}
 </style>
 </head>
@@ -47,6 +51,11 @@ footer{text-align:center;font-size:12px;color:#6b7a91;padding:8px 12px 26px}
   <p>داخل الهيئة وخارجها — العناوين والمواصلات ونظام التدريب والموقع على الخريطة</p>
 </header>
 <main>
+  <section class="mapwrap2">
+    <button id="mapBtn" class="btn go big" onclick="loadMap()">اعرض الخريطة</button>
+    <div id="map" hidden></div>
+    <div class="mini" id="mapNote">الخريطة بتحمّل لما تدوس الزرار عشان الصفحة تفضل خفيفة. الدبابيس للمراتب اللي إحداثياتها مؤكدة بس.</div>
+  </section>
   <h2>مقرات داخل الهيئة</h2>
   <article class="c"><div class="ch"><h3>قاعات التدريب برئاسة الهيئة</h3><span class="badge ">قاعة</span></div><div class="rms"><div class="rmsh">القاعات (3)</div><ul><li>قاعة المول (بمبنى رئاسة الهيئة برمسيس)</li><li>قاعة السيد المهندس / السعيد حامد</li><li>معمل الحاسب الآلي بمبنى المجمع</li></ul></div><div class="act"><span class="btn off">الإحداثيات لسه مش متاحة</span></div></article>
 <article class="c"><div class="ch"><h3>معهد تدريب طنطا</h3><span class="badge ">داخل الهيئة</span></div><div class="reg">وسط الدلتا</div><div class="act"><span class="btn off">الإحداثيات لسه مش متاحة</span></div></article>
@@ -63,6 +72,32 @@ footer{text-align:center;font-size:12px;color:#6b7a91;padding:8px 12px 26px}
 </main>
 <footer>برنامج إدارة الدورات التدريبية — معهد تدريب طنطا</footer>
 <script>
+var PINS=[{"n": "معهد تدريب وردان", "lat": 30.2898, "lng": 30.87807, "l": "https://maps.google.com/?q=30.289800,30.878070"}, {"n": "مركز تدريب الحماية المدنية بالزاوية الحمراء", "lat": 30.0961115, "lng": 31.2761825, "l": "https://maps.google.com/?q=30.0961115,31.2761825"}];
+var mapLoaded=false;
+function loadMap(){
+  if(mapLoaded){document.getElementById('map').scrollIntoView({block:'center'});return;}
+  var b=document.getElementById('mapBtn'); b.textContent='بيحمّل الخريطة...';
+  var css=document.createElement('link'); css.rel='stylesheet'; css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  document.head.appendChild(css);
+  var js=document.createElement('script'); js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  js.onload=function(){
+    var el=document.getElementById('map'); el.hidden=false;
+    var m=L.map(el,{scrollWheelZoom:false});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(m);
+    var pts=[];
+    PINS.forEach(function(p){
+      var mk=L.marker([p.lat,p.lng]).addTo(m);
+      mk.bindPopup('<div style="font-family:inherit;direction:rtl;text-align:right;min-width:170px"><b>'+p.n+'</b><br><a href="'+p.l+' "target="_blank" rel="noopener">افتح الموقع</a></div>');
+      pts.push([p.lat,p.lng]);
+    });
+    if(pts.length){ m.fitBounds(pts,{padding:[30,30]}); }
+    else { m.setView([30.05,31.25],8); }
+    mapLoaded=true;
+    b.textContent='الخريطة ظاهرة تحت'; b.disabled=true;
+    document.getElementById('mapNote').textContent='دوس على أي دبوس يفتح كارت المكان وزرار الموقع.';
+  };
+  document.head.appendChild(js);
+}
 function cp(b){var t=b.dataset.l;var d=function(){b.textContent='اتنسخ ✓';setTimeout(function(){b.textContent='نسخ اللينك';},1500);};
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(d,function(){window.prompt('انسخ اللينك:',t);});}
  else{window.prompt('انسخ اللينك:',t);}}
